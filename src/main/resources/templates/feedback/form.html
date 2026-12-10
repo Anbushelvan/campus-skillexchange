@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Feedback - Campus Skill Exchange</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar('sessions')}"></div>
+
+    <div class="main-content">
+        <div class="container" style="max-width: 600px;">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h1 class="card-title">⭐ Peer Session Feedback</h1>
+                        <p style="font-size: 0.825rem; color: var(--text-muted);">Rate your learning experience and help peers build credibility</p>
+                    </div>
+                    <a th:href="@{/sessions}" class="btn btn-secondary btn-sm">Skip</a>
+                </div>
+
+                <!-- Session Context Banner -->
+                <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.5rem;">
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem;">Completed Session:</div>
+                    <div style="font-size: 1rem; font-weight: 700; color: var(--dark);">
+                        Skill: <span class="badge badge-teach" th:text="${learningSession.skill.name}">Java</span> &bull;
+                        Partner: <span th:text="${partner.name}">Rahul Sharma</span>
+                    </div>
+                    <div style="font-size: 0.825rem; color: var(--text-muted); margin-top: 0.25rem;">
+                        Date: <span th:text="${#temporals.format(learningSession.sessionDate, 'MMMM dd, yyyy')}">March 20, 2026</span>
+                    </div>
+                </div>
+
+                <form th:action="@{/feedback/submit}" th:object="${feedbackDto}" method="post">
+                    <input type="hidden" th:field="*{sessionId}">
+                    <input type="hidden" th:field="*{receiverId}">
+
+                    <!-- Star Rating (1 to 5) -->
+                    <div class="form-group">
+                        <label class="form-label" for="rating">Rating (1 to 5 Stars)</label>
+                        <select id="rating" th:field="*{rating}" class="form-control" required style="font-size: 1rem;">
+                            <option value="5">★★★★★ (5 Stars - Excellent)</option>
+                            <option value="4">★★★★☆ (4 Stars - Very Good)</option>
+                            <option value="3">★★★☆☆ (3 Stars - Good / Helpful)</option>
+                            <option value="2">★★☆☆☆ (2 Stars - Needs Improvement)</option>
+                            <option value="1">★☆☆☆☆ (1 Star - Poor)</option>
+                        </select>
+                        <div th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}" class="form-error"></div>
+                    </div>
+
+                    <!-- Review Comment -->
+                    <div class="form-group">
+                        <label class="form-label" for="comment">Your Feedback & Review</label>
+                        <textarea id="comment" th:field="*{comment}" class="form-control" rows="4"
+                                  placeholder="Share what you learned, how clearly the tutor explained concepts, and any tips for other students..."></textarea>
+                        <div th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}" class="form-error"></div>
+                    </div>
+
+                    <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem;">
+                        <a th:href="@{/sessions}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
