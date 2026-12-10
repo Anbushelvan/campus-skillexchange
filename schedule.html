@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Learning Session - Campus Skill Exchange</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar('sessions')}"></div>
+
+    <div class="main-content">
+        <div class="container" style="max-width: 600px;">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h1 class="card-title">📅 Schedule Learning Session</h1>
+                        <p style="font-size: 0.825rem; color: var(--text-muted);">Coordinate session time and format with your exchange partner</p>
+                    </div>
+                    <a th:href="@{/requests}" class="btn btn-secondary btn-sm">Cancel</a>
+                </div>
+
+                <!-- Agreed Exchange Context -->
+                <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.5rem;">
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.35rem;">Exchange Agreement:</div>
+                    <div style="font-size: 0.95rem; font-weight: 700; color: var(--dark);">
+                        <span th:text="${exchangeRequest.sender.name}">Priya</span> &harr; <span th:text="${exchangeRequest.receiver.name}">Rahul</span>
+                    </div>
+                    <div style="font-size: 0.85rem; margin-top: 0.25rem;">
+                        Agreed skills: 
+                        <span class="badge badge-teach" th:text="${exchangeRequest.requestedSkill.name}">Java</span> and 
+                        <span class="badge badge-learn" th:text="${exchangeRequest.offeredSkill.name}">React</span>
+                    </div>
+                </div>
+
+                <form th:action="@{/sessions/schedule}" th:object="${scheduleDto}" method="post">
+                    <input type="hidden" th:field="*{requestId}">
+
+                    <!-- Skill for this Session -->
+                    <div class="form-group">
+                        <label class="form-label" for="skillId">Skill to be Taught in this Session</label>
+                        <select id="skillId" th:field="*{skillId}" class="form-control" required>
+                            <option value="">-- Choose skill --</option>
+                            <option th:each="sk : ${availableSkills}" th:value="${sk.id}" th:text="${sk.name} + ' (' + ${sk.category} + ')'">Java</option>
+                        </select>
+                        <div th:if="${#fields.hasErrors('skillId')}" th:errors="*{skillId}" class="form-error"></div>
+                    </div>
+
+                    <!-- Date & Time Row -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label" for="sessionDate">Session Date</label>
+                            <input type="date" id="sessionDate" th:field="*{sessionDate}" class="form-control" required>
+                            <div th:if="${#fields.hasErrors('sessionDate')}" th:errors="*{sessionDate}" class="form-error"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="sessionTime">Session Time</label>
+                            <input type="text" id="sessionTime" th:field="*{sessionTime}" class="form-control" placeholder="e.g. 15:00 or 3:00 PM" required>
+                            <div th:if="${#fields.hasErrors('sessionTime')}" th:errors="*{sessionTime}" class="form-error"></div>
+                        </div>
+                    </div>
+
+                    <!-- Meeting Format -->
+                    <div class="form-group">
+                        <label class="form-label" for="meetingType">Meeting Format</label>
+                        <select id="meetingType" th:field="*{meetingType}" class="form-control" required>
+                            <option th:each="type : ${meetingTypes}" th:value="${type}" th:text="${type}">ONLINE</option>
+                        </select>
+                        <div th:if="${#fields.hasErrors('meetingType')}" th:errors="*{meetingType}" class="form-error"></div>
+                    </div>
+
+                    <!-- Notes / Meeting Location -->
+                    <div class="form-group">
+                        <label class="form-label" for="notes">Meeting Link or Location Notes</label>
+                        <textarea id="notes" th:field="*{notes}" class="form-control" rows="3"
+                                  placeholder="e.g. Google Meet link (meet.google.com/xyz) or Campus Library 2nd Floor Discussion Room"></textarea>
+                        <div th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}" class="form-error"></div>
+                    </div>
+
+                    <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem;">
+                        <a th:href="@{/sessions}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Confirm & Schedule</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage My Skills - Campus Skill Exchange</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar('skills')}"></div>
+
+    <div class="main-content">
+        <div class="container">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div style="margin-bottom: 2rem;">
+                <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--dark);">📚 Manage Your Skills</h1>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">
+                    Configure the skills you feel confident sharing, and the skills you want to learn from peers.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2">
+                <!-- Column 1: Skills I Can Teach -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">👨‍🏫 Skills I Can Teach</h2>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">Other students can request learning sessions with you for these</p>
+                        </div>
+                        <span class="badge badge-teach" th:text="${#lists.size(teachingSkills)} + ' active'">2 active</span>
+                    </div>
+
+                    <!-- Add Teaching Skill Form -->
+                    <form th:action="@{/skills/teach/add}" method="post" style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+                        <select name="skillId" class="form-control" required style="flex: 1;">
+                            <option value="">-- Choose a skill to teach --</option>
+                            <option th:each="s : ${allSkills}" th:value="${s.id}" th:text="${s.name} + ' (' + ${s.category} + ')'">Java (Programming)</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm">+ Add</button>
+                    </form>
+
+                    <!-- Teaching Skills List -->
+                    <div th:if="${#lists.isEmpty(teachingSkills)}" style="padding: 1.5rem 0; text-align: center; color: var(--text-muted);">
+                        <p>No teaching skills added yet. Select from the dropdown above to offer your skills.</p>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <div th:each="ts : ${teachingSkills}"
+                             style="display: flex; justify-content: space-between; align-items: center; padding: 0.65rem 0.85rem; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-sm);">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="badge badge-teach" th:text="${ts.name}">Java</span>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);" th:text="${ts.category}">Programming</span>
+                            </div>
+                            <form th:action="@{/skills/teach/remove}" method="post" style="display: inline;">
+                                <input type="hidden" name="skillId" th:value="${ts.id}">
+                                <button type="submit" class="btn btn-danger btn-sm" style="padding: 0.2rem 0.5rem;" title="Remove this skill">✕</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 2: Skills I Want to Learn -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">🎯 Skills I Want to Learn</h2>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">Our matching engine uses these to connect you with student mentors</p>
+                        </div>
+                        <span class="badge badge-learn" th:text="${#lists.size(learningSkills)} + ' active'">2 active</span>
+                    </div>
+
+                    <!-- Add Learning Skill Form -->
+                    <form th:action="@{/skills/learn/add}" method="post" style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+                        <select name="skillId" class="form-control" required style="flex: 1;">
+                            <option value="">-- Choose a skill to learn --</option>
+                            <option th:each="s : ${allSkills}" th:value="${s.id}" th:text="${s.name} + ' (' + ${s.category} + ')'">React (Frontend)</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm">+ Add</button>
+                    </form>
+
+                    <!-- Learning Skills List -->
+                    <div th:if="${#lists.isEmpty(learningSkills)}" style="padding: 1.5rem 0; text-align: center; color: var(--text-muted);">
+                        <p>No learning goals added yet. Add skills you wish to learn to discover matches!</p>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <div th:each="ls : ${learningSkills}"
+                             style="display: flex; justify-content: space-between; align-items: center; padding: 0.65rem 0.85rem; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-sm);">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="badge badge-learn" th:text="${ls.name}">React</span>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);" th:text="${ls.category}">Frontend</span>
+                            </div>
+                            <form th:action="@{/skills/learn/remove}" method="post" style="display: inline;">
+                                <input type="hidden" name="skillId" th:value="${ls.id}">
+                                <button type="submit" class="btn btn-danger btn-sm" style="padding: 0.2rem 0.5rem;" title="Remove this learning goal">✕</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

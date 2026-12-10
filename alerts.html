@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <div th:fragment="alerts">
+        <!-- Success Alert -->
+        <div th:if="${successMessage}" class="alert alert-success">
+            <span th:text="${successMessage}">Operation completed successfully!</span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove();">&times;</button>
+        </div>
+
+        <!-- Error Alert -->
+        <div th:if="${errorMessage}" class="alert alert-danger">
+            <span th:text="${errorMessage}">An error occurred.</span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove();">&times;</button>
+        </div>
+    </div>
+</body>
+</html>
