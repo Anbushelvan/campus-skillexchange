@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Campus Skill Exchange</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar('dashboard')}"></div>
+
+    <div class="main-content">
+        <div class="container">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <!-- Welcome Header Card -->
+            <div class="card" style="margin-bottom: 2rem; background: linear-gradient(to right, #ffffff, #f8fafc); border-left: 4px solid var(--primary);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--dark);">
+                            Welcome back, <span th:text="${currentUser.name}">Rahul Sharma</span>! 👋
+                        </h1>
+                        <p style="color: var(--text-muted); margin-top: 0.25rem;">
+                            <span th:text="${currentUser.department}">Computer Science</span> &bull; 
+                            <span th:text="${currentUser.year}">3rd Year</span>
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <a th:href="@{/search}" class="btn btn-primary btn-sm">🔍 Find Skills</a>
+                        <a th:href="@{/matches}" class="btn btn-secondary btn-sm">🤝 Skill Matches</a>
+                        <a th:href="@{/profile/edit}" class="btn btn-secondary btn-sm">✏️ Edit Profile</a>
+                    </div>
+                </div>
+
+                <!-- Skill Badges Strip -->
+                <div style="margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.75rem;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                        <strong style="font-size: 0.85rem; color: var(--text-muted); min-width: 90px;">Teaching:</strong>
+                        <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                            <span th:each="skill : ${currentUser.teachingSkills}" class="badge badge-teach" th:text="${skill.name}">Java</span>
+                            <span th:if="${#lists.isEmpty(currentUser.teachingSkills)}" style="color: var(--text-muted); font-size: 0.85rem; font-style: italic;">
+                                No teaching skills added yet.
+                            </span>
+                            <a th:href="@{/skills}" style="font-size: 0.8rem; font-weight: 600; margin-left: 0.5rem;">+ Add Skills</a>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                        <strong style="font-size: 0.85rem; color: var(--text-muted); min-width: 90px;">Learning:</strong>
+                        <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                            <span th:each="skill : ${currentUser.learningSkills}" class="badge badge-learn" th:text="${skill.name}">React</span>
+                            <span th:if="${#lists.isEmpty(currentUser.learningSkills)}" style="color: var(--text-muted); font-size: 0.85rem; font-style: italic;">
+                                No learning goals added yet.
+                            </span>
+                            <a th:href="@{/skills}" style="font-size: 0.8rem; font-weight: 600; margin-left: 0.5rem;">+ Add Goals</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Metric Counters -->
+            <div class="grid grid-cols-4" style="margin-bottom: 2rem;">
+                <div class="stat-card">
+                    <div class="stat-icon emerald">🤝</div>
+                    <div>
+                        <div class="stat-val" th:text="${summary.skillMatchesCount}">3</div>
+                        <div class="stat-lbl">Skill Matches</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon amber">📨</div>
+                    <div>
+                        <div class="stat-val" th:text="${summary.pendingRequestsCount}">1</div>
+                        <div class="stat-lbl">Pending Requests</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon sky">📅</div>
+                    <div>
+                        <div class="stat-val" th:text="${summary.upcomingSessionsCount}">1</div>
+                        <div class="stat-lbl">Upcoming Sessions</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon indigo">⭐</div>
+                    <div>
+                        <div class="stat-val" th:text="${summary.averageRating > 0 ? summary.averageRating : 'N/A'}">5.0</div>
+                        <div class="stat-lbl">Peer Rating</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Sections Grid -->
+            <div class="grid grid-cols-2" style="margin-bottom: 2rem;">
+                <!-- Pending Incoming Requests -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📨 Action Required: Incoming Proposals</h2>
+                        <a th:href="@{/requests}" class="btn btn-secondary btn-sm">View All</a>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(pendingRequests)}" style="padding: 1.5rem 0; text-align: center; color: var(--text-muted);">
+                        <p>No pending requests waiting for your approval.</p>
+                        <a th:href="@{/search}" style="font-size: 0.875rem; font-weight: 600; display: inline-block; margin-top: 0.5rem;">
+                            Explore students to send a request &rarr;
+                        </a>
+                    </div>
+
+                    <div th:each="req : ${pendingRequests}" style="border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                            <div>
+                                <strong th:text="${req.sender.name}">Priya Patel</strong>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);" th:text="'(' + ${req.sender.department} + ')'"></span>
+                            </div>
+                            <span class="badge badge-pending">PENDING</span>
+                        </div>
+                        <div style="font-size: 0.85rem; margin-bottom: 0.5rem;">
+                            Wants to learn: <span class="badge badge-teach" th:text="${req.requestedSkill.name}">Java</span><br>
+                            Offers to teach: <span class="badge badge-learn" th:text="${req.offeredSkill.name}">React</span>
+                        </div>
+                        <p th:if="${req.message != null && !req.message.isEmpty()}" style="font-size: 0.85rem; color: var(--text-muted); font-style: italic; margin-bottom: 0.75rem;" th:text="'&ldquo;' + ${req.message} + '&rdquo;'"></p>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <form th:action="@{/requests/{id}/accept(id=${req.id})}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-success btn-sm">✓ Accept</button>
+                            </form>
+                            <form th:action="@{/requests/{id}/reject(id=${req.id})}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirmAction('Decline this proposal?');">✕ Decline</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Sessions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📅 Upcoming Learning Sessions</h2>
+                        <a th:href="@{/sessions}" class="btn btn-secondary btn-sm">View All</a>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(upcomingSessions)}" style="padding: 1.5rem 0; text-align: center; color: var(--text-muted);">
+                        <p>No upcoming sessions scheduled right now.</p>
+                        <a th:href="@{/requests}" style="font-size: 0.875rem; font-weight: 600; display: inline-block; margin-top: 0.5rem;">
+                            Check accepted requests to schedule &rarr;
+                        </a>
+                    </div>
+
+                    <div th:each="sessionItem : ${upcomingSessions}" style="border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                            <div>
+                                <strong th:text="${sessionItem.skill.name}">Java</strong>
+                                <span class="badge badge-scheduled" style="margin-left: 0.5rem;" th:text="${sessionItem.meetingType}">ONLINE</span>
+                            </div>
+                            <span style="font-size: 0.85rem; font-weight: 600; color: var(--primary);" th:text="${sessionItem.sessionDate} + ' @ ' + ${sessionItem.sessionTime}">2026-03-25 @ 16:00</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                            Partner: 
+                            <strong th:text="${sessionItem.exchangeRequest.sender.id == currentUser.id ? sessionItem.exchangeRequest.receiver.name : sessionItem.exchangeRequest.sender.name}">Priya Patel</strong>
+                        </p>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <form th:action="@{/sessions/{id}/complete(id=${sessionItem.id})}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-success btn-sm">Mark Completed</button>
+                            </form>
+                            <form th:action="@{/sessions/{id}/cancel(id=${sessionItem.id})}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-secondary btn-sm" onclick="return confirmAction('Cancel this session?');">Cancel</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Skill Matches Section -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">🤝 Top Skill Matches for You</h2>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">Matches based on what you want to learn vs what peers teach</p>
+                    </div>
+                    <a th:href="@{/matches}" class="btn btn-primary btn-sm">Explore All Matches &rarr;</a>
+                </div>
+
+                <div th:if="${#lists.isEmpty(topMatches)}" style="padding: 2rem 0; text-align: center; color: var(--text-muted);">
+                    <p>No skill matches yet. Add skills you want to learn to let our matching algorithm find peers!</p>
+                    <a th:href="@{/skills}" class="btn btn-secondary btn-sm" style="margin-top: 0.75rem;">Manage Skills</a>
+                </div>
+
+                <div class="grid grid-cols-3" th:if="${!#lists.isEmpty(topMatches)}">
+                    <div th:each="m : ${topMatches}" class="card" style="box-shadow: none; border-color: var(--border);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                            <span th:if="${m.mutual}" class="badge badge-mutual">✨ Mutual Skill Match</span>
+                            <span th:unless="${m.mutual}" class="badge badge-teach">One-way Match</span>
+                            <span class="star-rating" th:if="${m.partnerRating > 0}">
+                                ★ <span th:text="${m.partnerRating}">4.8</span>
+                            </span>
+                        </div>
+
+                        <h3 style="font-size: 1.1rem; font-weight: 700;" th:text="${m.partner.name}">Priya Patel</h3>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;" th:text="${m.partner.department} + ' &bull; ' + ${m.partner.year}"></p>
+
+                        <div style="font-size: 0.85rem; margin-bottom: 1rem;">
+                            <div>Can teach you: <strong class="badge badge-teach" th:text="${m.partnerTeachesSkill.name}">React</strong></div>
+                            <div th:if="${m.mutual}" style="margin-top: 0.35rem;">Wants from you: <strong class="badge badge-learn" th:text="${m.partnerWantsSkill.name}">Java</strong></div>
+                        </div>
+
+                        <a th:href="@{/requests/new(receiverId=${m.partner.id}, requestedSkillId=${m.partnerTeachesSkill.id})}" class="btn btn-primary btn-sm btn-block">
+                            Propose Exchange &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
