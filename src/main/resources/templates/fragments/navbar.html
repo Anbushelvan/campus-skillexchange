@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+</head>
+<body>
+    <nav th:fragment="navbar(activeTab)" class="navbar">
+        <div class="container navbar-container">
+            <a th:href="@{/dashboard}" class="navbar-brand">
+                <div class="brand-icon">⚡</div>
+                <span>Campus Skill Exchange</span>
+            </a>
+
+            <ul class="nav-links">
+                <li>
+                    <a th:href="@{/dashboard}" th:classappend="${activeTab == 'dashboard'} ? 'active' : ''" class="nav-link">
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/search}" th:classappend="${activeTab == 'search'} ? 'active' : ''" class="nav-link">
+                        🔍 Find Skills
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/matches}" th:classappend="${activeTab == 'matches'} ? 'active' : ''" class="nav-link">
+                        🤝 Matches
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/skills}" th:classappend="${activeTab == 'skills'} ? 'active' : ''" class="nav-link">
+                        📚 My Skills
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/requests}" th:classappend="${activeTab == 'requests'} ? 'active' : ''" class="nav-link">
+                        📨 Requests
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/sessions}" th:classappend="${activeTab == 'sessions'} ? 'active' : ''" class="nav-link">
+                        📅 Sessions
+                    </a>
+                </li>
+            </ul>
+
+            <div class="nav-user">
+                <a th:href="@{/profile}" class="user-badge" title="View Profile">
+                    <div class="avatar-circle" th:text="${session.loggedInUser != null ? #strings.substring(session.loggedInUser.name, 0, 1) : 'U'}">U</div>
+                    <span th:text="${session.loggedInUser != null ? session.loggedInUser.name : 'Student'}">Rahul</span>
+                </a>
+                <a th:href="@{/logout}" class="btn btn-secondary btn-sm" title="Log Out">Logout</a>
+            </div>
+        </div>
+    </nav>
+</body>
+</html>
