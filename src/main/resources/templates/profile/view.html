@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile - Campus Skill Exchange</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar('profile')}"></div>
+
+    <div class="main-content">
+        <div class="container" style="max-width: 900px;">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <!-- Profile Summary Card -->
+            <div class="card" style="margin-bottom: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                    <div style="display: flex; gap: 1.5rem; align-items: center;">
+                        <div class="avatar-circle" style="width: 72px; height: 72px; font-size: 2rem;"
+                             th:text="${#strings.substring(user.name, 0, 1)}">R</div>
+                        <div>
+                            <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--dark);" th:text="${user.name}">Rahul Sharma</h1>
+                            <p style="color: var(--text-muted); font-size: 0.95rem;">
+                                <span th:text="${user.department}">Computer Science</span> &bull; 
+                                <span th:text="${user.year}">3rd Year</span>
+                            </p>
+                            <div style="margin-top: 0.35rem; display: flex; align-items: center; gap: 0.75rem;">
+                                <span class="star-rating" style="font-size: 1.1rem;">
+                                    ★ <span th:text="${avgRating > 0 ? avgRating : 'New Peer'}">5.0</span>
+                                </span>
+                                <span style="font-size: 0.825rem; color: var(--text-muted);"
+                                      th:text="'(' + ${#lists.size(reviews)} + ' reviews)'">(1 reviews)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <a th:if="${isSelf}" th:href="@{/profile/edit}" class="btn btn-secondary btn-sm">
+                            ✏️ Edit Profile
+                        </a>
+                        <a th:unless="${isSelf}" th:href="@{/requests/new(receiverId=${user.id})}" class="btn btn-primary btn-sm">
+                            ✉️ Propose Skill Exchange
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Bio -->
+                <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+                    <h3 style="font-size: 0.9rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">About</h3>
+                    <p style="color: var(--text-main); font-size: 0.95rem;" th:text="${user.bio != null && !user.bio.isEmpty() ? user.bio : 'No bio provided yet.'}">
+                        Passionate developer eager to exchange knowledge.
+                    </p>
+                </div>
+
+                <!-- Skills Lists -->
+                <div class="grid grid-cols-2" style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+                    <div>
+                        <h3 style="font-size: 0.9rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.6rem;">
+                            Skills I Can Teach
+                        </h3>
+                        <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                            <span th:each="skill : ${user.teachingSkills}" class="badge badge-teach" th:text="${skill.name}">Java</span>
+                            <span th:if="${#lists.isEmpty(user.teachingSkills)}" style="color: var(--text-muted); font-size: 0.85rem; font-style: italic;">
+                                None added yet.
+                            </span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 style="font-size: 0.9rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.6rem;">
+                            Skills I Want to Learn
+                        </h3>
+                        <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                            <span th:each="skill : ${user.learningSkills}" class="badge badge-learn" th:text="${skill.name}">React</span>
+                            <span th:if="${#lists.isEmpty(user.learningSkills)}" style="color: var(--text-muted); font-size: 0.85rem; font-style: italic;">
+                                None added yet.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Peer Reviews Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">⭐ Peer Feedback & Reviews</h2>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);" th:text="${#lists.size(reviews)} + ' ratings received'"></span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(reviews)}" style="padding: 1.5rem 0; text-align: center; color: var(--text-muted);">
+                    <p>No feedback reviews received yet.</p>
+                </div>
+
+                <div th:each="rev : ${reviews}" style="border-bottom: 1px solid var(--border); padding: 1rem 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                        <div>
+                            <strong th:text="${rev.giver.name}">Priya Patel</strong>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);" th:text="'&bull; ' + ${#temporals.format(rev.createdAt, 'MMM dd, yyyy')}"></span>
+                        </div>
+                        <div class="star-rating">
+                            <span th:text="${'★'.repeat(rev.rating)}">★★★★★</span>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-main);" th:text="${rev.comment}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
