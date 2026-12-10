@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exchange Requests - Campus Skill Exchange</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar('requests')}"></div>
+
+    <div class="main-content">
+        <div class="container">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <!-- Page Title & Actions -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--dark);">📨 Skill Exchange Proposals</h1>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">Manage incoming proposals, monitor sent requests, and schedule sessions for accepted exchanges.</p>
+                </div>
+                <a th:href="@{/requests/new}" class="btn btn-primary">+ New Exchange Request</a>
+            </div>
+
+            <!-- Section 1: Received Pending Requests -->
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">📥 Pending Proposals Received</h2>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">Proposals awaiting your approval</p>
+                    </div>
+                    <span class="badge badge-pending" th:text="${#lists.size(receivedPending)} + ' pending'">0 pending</span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(receivedPending)}" style="padding: 1.5rem 0; text-align: center; color: var(--text-muted);">
+                    <p>No pending proposals at this time.</p>
+                </div>
+
+                <div class="table-responsive" th:if="${!#lists.isEmpty(receivedPending)}">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>From Student</th>
+                                <th>Requested Skill</th>
+                                <th>Offered Skill</th>
+                                <th>Message</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="req : ${receivedPending}">
+                                <td>
+                                    <strong th:text="${req.sender.name}">Priya Patel</strong><br>
+                                    <small style="color: var(--text-muted);" th:text="${req.sender.department}">IT</small>
+                                </td>
+                                <td><span class="badge badge-teach" th:text="${req.requestedSkill.name}">Java</span></td>
+                                <td><span class="badge badge-learn" th:text="${req.offeredSkill.name}">React</span></td>
+                                <td style="max-width: 250px; font-size: 0.85rem;" th:text="${req.message != null && !req.message.isEmpty() ? req.message : '-'}">Hi!</td>
+                                <td style="font-size: 0.825rem; color: var(--text-muted);" th:text="${#temporals.format(req.createdAt, 'MMM dd, yyyy')}">Mar 22</td>
+                                <td>
+                                    <div style="display: flex; gap: 0.4rem;">
+                                        <form th:action="@{/requests/{id}/accept(id=${req.id})}" method="post" style="display: inline;">
+                                            <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                                        </form>
+                                        <form th:action="@{/requests/{id}/reject(id=${req.id})}" method="post" style="display: inline;">
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirmAction('Decline this proposal?');">Decline</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Section 2: Accepted Exchanges Ready to Schedule -->
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">🤝 Accepted Exchanges (Ready to Schedule)</h2>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">Collaborate and book your 1-on-1 learning sessions</p>
+                    </div>
+                    <span class="badge badge-accepted" th:text="${#lists.size(acceptedRequests)} + ' active'">0 active</span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(acceptedRequests)}" style="padding: 1.5rem 0; text-align: center; color: var(--text-muted);">
+                    <p>No accepted exchange agreements yet.</p>
+                </div>
+
+                <div class="grid grid-cols-2" th:if="${!#lists.isEmpty(acceptedRequests)}">
+                    <div th:each="req : ${acceptedRequests}" class="card" style="border: 1px solid var(--border); box-shadow: none;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+                            <div>
+                                <h3 style="font-size: 1.1rem; font-weight: 700;">
+                                    Exchange with <span th:text="${req.sender.id == session.loggedInUser.id ? req.receiver.name : req.sender.name}">Priya Patel</span>
+                                </h3>
+                                <p style="font-size: 0.8rem; color: var(--text-muted);"
+                                   th:text="${req.sender.id == session.loggedInUser.id ? req.receiver.department : req.sender.department}"></p>
+                            </div>
+                            <span class="badge badge-accepted">ACCEPTED</span>
+                        </div>
+
+                        <div style="font-size: 0.85rem; margin-bottom: 1rem; background: #f8fafc; padding: 0.75rem; border-radius: var(--radius-sm);">
+                            <div>Skills: <strong th:text="${req.requestedSkill.name}">Java</strong> &harr; <strong th:text="${req.offeredSkill.name}">React</strong></div>
+                        </div>
+
+                        <a th:href="@{/sessions/schedule/{id}(id=${req.id})}" class="btn btn-primary btn-sm btn-block">
+                            📅 Schedule Learning Session
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Sent Requests Status -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">📤 Sent Proposals (Outbox)</h2>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">Track responses from students you approached</p>
+                    </div>
+                    <span class="badge badge-teach" th:text="${#lists.size(sentRequests)} + ' sent'">0 sent</span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(sentRequests)}" style="padding: 1.5rem 0; text-align: center; color: var(--text-muted);">
+                    <p>You haven't sent any proposals yet. <a th:href="@{/search}" style="font-weight: 600;">Find peers to connect</a></p>
+                </div>
+
+                <div class="table-responsive" th:if="${!#lists.isEmpty(sentRequests)}">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>To Student</th>
+                                <th>Requested Skill</th>
+                                <th>You Offered</th>
+                                <th>Date Sent</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="req : ${sentRequests}">
+                                <td>
+                                    <strong th:text="${req.receiver.name}">Rahul Sharma</strong><br>
+                                    <small style="color: var(--text-muted);" th:text="${req.receiver.department}">CSE</small>
+                                </td>
+                                <td><span class="badge badge-teach" th:text="${req.requestedSkill.name}">Java</span></td>
+                                <td><span class="badge badge-learn" th:text="${req.offeredSkill.name}">React</span></td>
+                                <td style="font-size: 0.825rem; color: var(--text-muted);" th:text="${#temporals.format(req.createdAt, 'MMM dd, yyyy')}">Mar 20</td>
+                                <td>
+                                    <span th:if="${req.status.name() == 'PENDING'}" class="badge badge-pending">PENDING</span>
+                                    <span th:if="${req.status.name() == 'ACCEPTED'}" class="badge badge-accepted">ACCEPTED</span>
+                                    <span th:if="${req.status.name() == 'REJECTED'}" class="badge badge-rejected">DECLINED</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
