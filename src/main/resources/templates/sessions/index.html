@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Sessions - Campus Skill Exchange</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar('sessions')}"></div>
+
+    <div class="main-content">
+        <div class="container">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <!-- Page Title -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--dark);">📅 Peer Learning Sessions</h1>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">Track scheduled sessions, mark completions, and share feedback reviews.</p>
+                </div>
+                <a th:href="@{/requests}" class="btn btn-primary">Schedule From Accepted Exchanges</a>
+            </div>
+
+            <!-- Upcoming Sessions -->
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">🕒 Upcoming Scheduled Sessions</h2>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">Confirmed study sessions</p>
+                    </div>
+                    <span class="badge badge-scheduled" th:text="${#lists.size(upcomingSessions)} + ' scheduled'">0 scheduled</span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(upcomingSessions)}" style="padding: 2rem 0; text-align: center; color: var(--text-muted);">
+                    <p>No upcoming sessions scheduled right now.</p>
+                    <a th:href="@{/requests}" style="font-weight: 600; display: inline-block; margin-top: 0.5rem;">
+                        Go to accepted exchange requests to schedule one &rarr;
+                    </a>
+                </div>
+
+                <div class="table-responsive" th:if="${!#lists.isEmpty(upcomingSessions)}">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Skill</th>
+                                <th>Partner</th>
+                                <th>Date & Time</th>
+                                <th>Meeting Format</th>
+                                <th>Notes / Link</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${upcomingSessions}">
+                                <td>
+                                    <span class="badge badge-teach" style="font-size: 0.85rem;" th:text="${s.skill.name}">Java</span>
+                                </td>
+                                <td>
+                                    <strong th:text="${s.exchangeRequest.sender.id == currentUserId ? s.exchangeRequest.receiver.name : s.exchangeRequest.sender.name}">Priya Patel</strong><br>
+                                    <small style="color: var(--text-muted);"
+                                           th:text="${s.exchangeRequest.sender.id == currentUserId ? s.exchangeRequest.receiver.department : s.exchangeRequest.sender.department}">IT</small>
+                                </td>
+                                <td>
+                                    <strong th:text="${#temporals.format(s.sessionDate, 'MMM dd, yyyy')}">Mar 25, 2026</strong><br>
+                                    <span style="font-size: 0.825rem; color: var(--text-muted);" th:text="${s.sessionTime}">16:00</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-scheduled" th:text="${s.meetingType}">ONLINE</span>
+                                </td>
+                                <td style="max-width: 250px; font-size: 0.85rem; color: var(--text-muted);"
+                                    th:text="${s.notes != null && !s.notes.isEmpty() ? s.notes : '-'}">
+                                    Google Meet
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 0.4rem;">
+                                        <form th:action="@{/sessions/{id}/complete(id=${s.id})}" method="post" style="display: inline;">
+                                            <button type="submit" class="btn btn-success btn-sm">Complete Session</button>
+                                        </form>
+                                        <form th:action="@{/sessions/{id}/cancel(id=${s.id})}" method="post" style="display: inline;">
+                                            <button type="submit" class="btn btn-secondary btn-sm" onclick="return confirmAction('Cancel this scheduled session?');">Cancel</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Completed Sessions History -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">✅ Completed Sessions & Feedback</h2>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">Completed exchanges and rating contributions</p>
+                    </div>
+                    <span class="badge badge-completed" th:text="${#lists.size(completedSessions)} + ' completed'">1 completed</span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(completedSessions)}" style="padding: 2rem 0; text-align: center; color: var(--text-muted);">
+                    <p>No completed sessions yet.</p>
+                </div>
+
+                <div class="table-responsive" th:if="${!#lists.isEmpty(completedSessions)}">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Skill</th>
+                                <th>Partner</th>
+                                <th>Completed Date</th>
+                                <th>Meeting Type</th>
+                                <th>Feedback Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${completedSessions}">
+                                <td>
+                                    <span class="badge badge-teach" th:text="${s.skill.name}">Java</span>
+                                </td>
+                                <td>
+                                    <strong th:text="${s.exchangeRequest.sender.id == currentUserId ? s.exchangeRequest.receiver.name : s.exchangeRequest.sender.name}">Rahul Sharma</strong>
+                                </td>
+                                <td style="font-size: 0.85rem;" th:text="${#temporals.format(s.sessionDate, 'MMM dd, yyyy')}">Mar 20, 2026</td>
+                                <td>
+                                    <span class="badge badge-scheduled" th:text="${s.meetingType}">ONLINE</span>
+                                </td>
+                                <td>
+                                    <a th:if="${!feedbackGivenMap[s.id]}"
+                                       th:href="@{/feedback/new/{id}(id=${s.id})}"
+                                       class="btn btn-primary btn-sm">
+                                        ⭐ Give Rating & Feedback
+                                    </a>
+                                    <span th:if="${feedbackGivenMap[s.id]}" class="badge badge-completed">
+                                        ✓ Feedback Submitted
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
