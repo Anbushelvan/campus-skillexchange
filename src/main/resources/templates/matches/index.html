@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Matches - Campus Skill Exchange</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar('matches')}"></div>
+
+    <div class="main-content">
+        <div class="container">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <!-- Page Header -->
+            <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--success);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--dark);">
+                            🤝 Smart Peer Skill Matches
+                        </h1>
+                        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.25rem;">
+                            Algorithmically calculated peer learning partners based on skills you want to learn.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <span class="badge badge-mutual" style="font-size: 0.85rem;" th:text="${mutualCount} + ' Mutual Matches'">1 Mutual Matches</span>
+                        <span class="badge badge-teach" style="font-size: 0.85rem;" th:text="${#lists.size(matches)} + ' Total Candidates'">2 Total Candidates</span>
+                    </div>
+                </div>
+
+                <!-- Explanation Banner for Interview Demonstration -->
+                <div style="margin-top: 1rem; padding: 0.85rem 1rem; background: #f8fafc; border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 0.875rem;">
+                    💡 <strong>How Matching Works:</strong>
+                    If you want <em>Java</em> and a peer teaches <em>Java</em>, they appear as a match. If they also want something you can teach (e.g. <em>React</em>), it becomes a high-priority <strong>Mutual Skill Match</strong>!
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${#lists.isEmpty(matches)}" class="card" style="text-align: center; padding: 3rem 1.5rem;">
+                <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--dark); margin-bottom: 0.5rem;">No Skill Matches Found</h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 500px; margin: 0 auto 1.5rem;">
+                    To find skill partners, make sure you have added skills you want to learn to your profile.
+                </p>
+                <a th:href="@{/skills}" class="btn btn-primary">Add Learning Goals Now</a>
+            </div>
+
+            <!-- Matches Grid -->
+            <div class="grid grid-cols-2" th:if="${!#lists.isEmpty(matches)}">
+                <div th:each="m : ${matches}" class="card"
+                     th:style="${m.mutual} ? 'border: 2px solid var(--success); background: #fafdfb;' : 'border: 1px solid var(--border);'">
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div>
+                            <span th:if="${m.mutual}" class="badge badge-mutual" style="margin-bottom: 0.5rem;">
+                                ✨ Mutual Skill Match
+                            </span>
+                            <span th:unless="${m.mutual}" class="badge badge-teach" style="margin-bottom: 0.5rem;">
+                                One-Way Match
+                            </span>
+                            <h2 style="font-size: 1.25rem; font-weight: 700;">
+                                <a th:href="@{/profile/{id}(id=${m.partner.id})}" th:text="${m.partner.name}">Priya Patel</a>
+                            </h2>
+                            <p style="font-size: 0.825rem; color: var(--text-muted);"
+                               th:text="${m.partner.department} + ' &bull; ' + ${m.partner.year}"></p>
+                        </div>
+
+                        <div style="text-align: right;">
+                            <span class="star-rating" th:if="${m.partnerRating > 0}">
+                                ★ <span th:text="${m.partnerRating}">5.0</span>
+                            </span>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); display: block;" th:unless="${m.partnerRating > 0}">New Peer</span>
+                        </div>
+                    </div>
+
+                    <!-- Match Explanation Details -->
+                    <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.25rem;">
+                        <div style="margin-bottom: 0.5rem;">
+                            <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">They Can Teach You:</span>
+                            <div style="margin-top: 0.2rem;">
+                                <span class="badge badge-teach" style="font-size: 0.85rem;" th:text="${m.partnerTeachesSkill.name}">React</span>
+                            </div>
+                        </div>
+
+                        <div th:if="${m.mutual}">
+                            <span style="font-size: 0.8rem; font-weight: 700; color: #047857; text-transform: uppercase;">You Can Teach Them (Mutual Swap):</span>
+                            <div style="margin-top: 0.2rem;">
+                                <span class="badge badge-learn" style="font-size: 0.85rem;" th:text="${m.partnerWantsSkill.name}">Java</span>
+                            </div>
+                        </div>
+
+                        <div th:unless="${m.mutual}" style="font-size: 0.825rem; color: var(--text-muted); font-style: italic; margin-top: 0.25rem;">
+                            They are looking for skills like: 
+                            <span th:each="ls : ${m.partner.learningSkills}" th:text="${ls.name} + ' '" style="font-style: normal; font-weight: 600;"></span>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <div>
+                        <a th:if="${m.mutual}"
+                           th:href="@{/requests/new(receiverId=${m.partner.id}, requestedSkillId=${m.partnerTeachesSkill.id}, offeredSkillId=${m.partnerWantsSkill.id})}"
+                           class="btn btn-success btn-block">
+                            🤝 Send Mutual Exchange Proposal
+                        </a>
+                        <a th:unless="${m.mutual}"
+                           th:href="@{/requests/new(receiverId=${m.partner.id}, requestedSkillId=${m.partnerTeachesSkill.id})}"
+                           class="btn btn-primary btn-block">
+                            ✉️ Send Exchange Proposal
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
