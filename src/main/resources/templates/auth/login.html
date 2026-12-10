@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Campus Skill Exchange</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="main-content">
+        <div class="container auth-wrapper">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="brand-icon" style="margin: 0 auto 1rem; width: 48px; height: 48px; font-size: 1.5rem;">⚡</div>
+                    <h1 class="auth-title">Campus Skill Exchange</h1>
+                    <p class="auth-subtitle">Sign in to connect, share skills, and learn together</p>
+                </div>
+
+                <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+                <form th:action="@{/login}" th:object="${loginDto}" method="post">
+                    <div class="form-group">
+                        <label class="form-label" for="email">Campus Email</label>
+                        <input type="email" id="email" th:field="*{email}" class="form-control" placeholder="e.g. rahul@campus.edu" required autofocus>
+                        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="form-error"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password</label>
+                        <input type="password" id="password" th:field="*{password}" class="form-control" placeholder="Enter your password" required>
+                        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="form-error"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" style="padding: 0.75rem; margin-top: 0.5rem;">
+                        Sign In
+                    </button>
+                </form>
+
+                <!-- Interview Demo Quick Login -->
+                <div class="quick-demo-box">
+                    <div class="quick-demo-title">🎯 Interview Demo 1-Click Fill</div>
+                    <div class="quick-demo-buttons">
+                        <button type="button" class="btn btn-secondary btn-sm"
+                                onclick="fillDemoLogin('rahul@campus.edu', 'password123')">
+                            👨‍💻 Rahul (Java / SQL)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm"
+                                onclick="fillDemoLogin('priya@campus.edu', 'password123')">
+                            👩‍💻 Priya (React / JS)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm"
+                                onclick="fillDemoLogin('arun@campus.edu', 'password123')">
+                            🧑‍💻 Arun (Python / Git)
+                        </button>
+                    </div>
+                </div>
+
+                <p style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-muted);">
+                    Don't have an account? <a th:href="@{/register}" style="font-weight: 600;">Create Account</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
